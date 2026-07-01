@@ -1,0 +1,66 @@
+{% schema %}
+{
+  "name": "Banner Product",
+  "target": "section",
+  "settings": []
+}
+{% endschema %}
+
+{% assign page_type = request.page_type | default: 'product' %}
+{% if page_type == 'index' %}
+  {% assign page_type = 'home' %}
+{% endif %}
+
+<div id="banner-product-app" data-banner-product> </div>
+<script>
+  (function () {
+    var container = document.getElementById('banner-product-app');
+    if (!container) return;
+
+    fetch('/apps/banner?pageType={{ page_type }}', { credentials: 'same-origin' })
+      .then(function (response) {
+        if (!response.ok) throw new Error('Banner request failed');
+        return response.json();
+      })
+      .then(function (data) {
+        var banners = Array.isArray(data && data.banners)
+          ? data.banners
+          : (data && data.banner ? [data.banner] : []);
+        if (!banners.length) return;
+
+        var slides = banners.map(function (banner, index) {
+          var title = banner.title || 'Banner';
+          var redirectUrl = banner.redirectUrl || '#';
+          var imageUrl = banner.imageUrl;
+          var displayStyle = index === 0 ? 'block' : 'none';
+
+          if (imageUrl) {
+            return '<div class="banner-product-slide" data-banner-slide="' + index + '" style="display:' + displayStyle + ';width:100%;height: 300px;">' +
+              '<a href="' + redirectUrl + '" target="_blank" rel="noreferrer">' +
+              '<img src="' + imageUrl + '" alt="' + title + '" style="width:100%;max-width:600px;border-radius:8px;margin-top:8px;display:block;height:100%;object-fit:cover;" />' +
+              '</a>' +
+              '</div>';
+          }
+
+          return '<div class="banner-product-slide" data-banner-slide="' + index + '" style="display:' + displayStyle + ';padding:16px;border:1px solid #ddd;border-radius:8px;background:#f9f9f9;margin-top:8px;max-width:600px;">' + title + '</div>';
+        }).join('');
+
+        container.innerHTML = '<div style="position:relative;max-width:600px;margin-top:8px;">' + slides + '</div>';
+
+        if (banners.length > 1) {
+          var slidesNodes = container.querySelectorAll('[data-banner-slide]');
+          var currentIndex = 0;
+
+          window.setInterval(function () {
+            currentIndex = (currentIndex + 1) % slidesNodes.length;
+            slidesNodes.forEach(function (slide, index) {
+              slide.style.display = index === currentIndex ? 'block' : 'none';
+            });
+          }, 5000);
+        }
+      })
+      .catch(function (error) {
+        console.error('Banner block error:', error);
+      });
+  })();
+</script>

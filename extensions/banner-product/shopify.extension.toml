@@ -1,0 +1,13 @@
+name = "banner-product"
+type = "theme_app_extension"
+description = "Shows a banner on product pages"
+uid = "070efc7d-3dfc-7268-8813-43c417d6b146de15bab9"
+
+[[extension_points]]
+target = "purchase.product.block.render"
+module = "./blocks/banner.liquid"
+
+[[extension_points]]
+target = "theme"
+name= "My Theme App Extension"
+module = "./blocks/embed-banner.liquid"

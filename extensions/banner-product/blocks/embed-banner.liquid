@@ -1,0 +1,129 @@
+{% schema %}
+{
+  "name": "Banner Embed",
+  "target": "body",
+  "settings": []
+}
+{% endschema %}
+
+{% assign page_type = request.page_type | default: 'product' %}
+{% if page_type == 'index' %}
+  {% assign page_type = 'home' %}
+{% endif %}
+
+<div id="banner-embed-app" data-banner-embed style="display:none;"></div>
+<script>
+  (function () {
+    var container = document.getElementById('banner-embed-app');
+    if (!container) return;
+
+    function createPopup(banner) {
+      var popup = document.createElement('div');
+
+      var popup = document.createElement('div');
+      popup.style.position = 'fixed';
+      popup.style.bottom = '24px';
+      popup.style.right = '24px';
+      popup.style.maxWidth = '360px';
+      popup.style.width = '100%';
+      popup.style.background = 'rgba(255, 255, 255, 0.98)';
+      popup.style.border = '1px solid #ddd';
+      popup.style.borderRadius = '14px';
+      popup.style.boxShadow = '0 24px 80px rgba(0,0,0,0.12)';
+      popup.style.padding = '16px';
+      popup.style.zIndex = '99999';
+      popup.style.fontFamily = 'system-ui, sans-serif';
+      popup.style.color = '#111';
+      popup.style.display = 'flex';
+      popup.style.flexDirection = 'column';
+      popup.style.gap = '12px';
+
+      var closeButton = document.createElement('button');
+      closeButton.type = 'button';
+      closeButton.innerText = '×';
+      closeButton.style.position = 'absolute';
+      closeButton.style.top = '10px';
+      closeButton.style.right = '10px';
+      closeButton.style.border = 'none';
+      closeButton.style.background = 'transparent';
+      closeButton.style.color = '#444';
+      closeButton.style.fontSize = '22px';
+      closeButton.style.cursor = 'pointer';
+      closeButton.style.padding = '0';
+
+      closeButton.addEventListener('click', function () {
+        popup.remove();
+      });
+
+      var title = document.createElement('div');
+      title.style.fontSize = '16px';
+      title.style.fontWeight = '700';
+      title.style.marginBottom = '4px';
+      title.innerText = banner.title || 'Banner';
+
+      popup.appendChild(closeButton);
+      popup.appendChild(title);
+
+      if (banner.imageUrl) {
+        var imageLink = document.createElement('a');
+        imageLink.href = banner.redirectUrl || '#';
+        imageLink.target = '_blank';
+        imageLink.rel = 'noreferrer';
+
+        var image = document.createElement('img');
+        image.src = banner.imageUrl;
+        image.alt = banner.title || 'Banner';
+        image.style.width = '100%';
+        image.style.borderRadius = '12px';
+        image.style.display = 'block';
+        imageLink.appendChild(image);
+
+        popup.appendChild(imageLink);
+      } else {
+        var text = document.createElement('div');
+        text.style.padding = '12px';
+        text.style.border = '1px solid #eee';
+        text.style.borderRadius = '12px';
+        text.style.background = '#fafafa';
+        text.innerText = banner.title || 'Banner';
+
+        popup.appendChild(text);
+      }
+
+      if (banner.redirectUrl) {
+        var button = document.createElement('a');
+        button.href = banner.redirectUrl;
+        button.target = '_blank';
+        button.rel = 'noreferrer';
+        button.innerText = 'Learn more';
+        button.style.display = 'inline-block';
+        button.style.padding = '10px 14px';
+        button.style.borderRadius = '10px';
+        button.style.background = '#111';
+        button.style.color = '#fff';
+        button.style.textDecoration = 'none';
+        button.style.textAlign = 'center';
+        button.style.fontWeight = '600';
+
+        popup.appendChild(button);
+      }
+
+      container.style.display = 'block';
+      container.appendChild(popup);
+    }
+
+    fetch('/apps/banner?pageType={{ page_type }}', { credentials: 'same-origin' })
+      .then(function (response) {
+        if (!response.ok) throw new Error('Banner request failed');
+        return response.json();
+      })
+      .then(function (data) {
+        var banner = data && data.banner;
+        if (!banner) return;
+        createPopup(banner);
+      })
+      .catch(function (error) {
+        console.error('Banner embed error:', error);
+      });
+  })();
+</script>
